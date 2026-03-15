@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Natoi</title>
+    <style>
+        /* Base Styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0a0f;
+            color: #d8f8ff; /* Pale ice-blue for readability */
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #00e5ff; /* Neon Blue Text */
+            text-shadow: 0 0 10px #00e5ff80; /* Blue glow */
+        }
+
+        header p {
+            color: #d8f8ff; /* Ice blue for the subheader */
+        }
+
+        /* Grid Layout for Cards */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* Game Card Styling */
+        .card {
+            background-color: #14141f;
+            border-radius: 12px;
+            border: 1px solid #333344;
+            box-shadow: 0 4px 6px #00000080;
+            padding: 25px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border 0.2s ease;
+        }
+
+        /* The Neon Hover Effect */
+        .card:hover {
+            transform: translateY(-5px);
+            border: 1px solid #ff00aa; /* Neon Pink border on hover */
+            box-shadow: 0 0 15px #ff00aa80; /* Neon Pink glow */
+        }
+
+        .game-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #00e5ff; /* Neon Blue text */
+            border-bottom: 3px solid #ff00aa; /* Neon Pink underline */
+            padding-bottom: 8px;
+            text-shadow: 0 0 8px #00e5ff4d; /* Blue text glow */
+            pointer-events: none;
+        }
+
+        /* Information Rows */
+        .info-row {
+            margin: 10px 0;
+            font-size: 1em;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #333344;
+            padding-bottom: 4px;
+            pointer-events: none;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            font-weight: 600;
+            color: #00e5ff; /* Neon Blue labels */
+        }
+
+        .value {
+            color: #d8f8ff; /* Ice blue values */
+            text-align: right;
+            text-shadow: 0 0 4px #00e5ff4d;
+        }
+
+        /* Gallery Styling */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000cc;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #14141f;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #ff00aa; /* Neon Pink border */
+            box-shadow: 0 0 25px #ff00aa4d; /* Pink glow */
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            color: #00e5ff; /* Neon Blue */
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s, text-shadow 0.2s;
+        }
+
+        .close-btn:hover {
+            color: #ffffff; /* Turns white on hover */
+            text-shadow: 0 0 10px #00e5ff; /* Blue glow on hover */
+        }
+
+        #modalTitle {
+            margin-top: 0;
+            color: #00e5ff; /* Neon Blue Text */
+            border-bottom: 2px solid #ff00aa; /* Neon Pink underline */
+            padding-bottom: 10px;
+            text-shadow: 0 0 8px #00e5ff4d;
+        }
+
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .gallery-grid img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px #00000080;
+            object-fit: cover;
+            aspect-ratio: 16/9;
+            cursor: zoom-in;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .gallery-grid img:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 10px #ff00aa80; /* Images glow pink when hovered */
+        }
+
+        /* Fullscreen Image */
+        .fullscreen-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000f2;
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+        }
+
+        .fullscreen-modal img {
+            max-width: 95%;
+            max-height: 95vh;
+            border-radius: 8px;
+            box-shadow: 0 0 25px #ff00aa80; /* Pink glow on the fullscreen image */
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Natoi</h1>
+    <p>Feel free to add me! Click on a game's card to see my team/supports and screenshot gallery.</p>
+</header>
+
+<div class="grid-container">
+    <div class="card" onclick="openGallery('arknights')">
+        <div class="game-title">Arknights</div>
+        <div class="info-row">
+            <span class="label">Doctor Name:</span>
+            <span class="value">Natoi</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Level:</span>
+            <span class="value">120</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Support Units:</span>
+            <span class="value">Frost, Haruka, Surtr</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Friend Code:</span>
+            <span class="value">Natoi#4231</span>
+        </div>
+    </div>
+
+    <div class="card" onclick="openGallery('endfield')">
+        <div class="game-title">Arknights: Endfield</div>
+        <div class="info-row">
+            <span class="label">Name:</span>
+            <span class="value">Natoi#2689</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Authority Level:</span>
+            <span class="value">59</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Server:</span>
+            <span class="value">Asia</span>
+        </div>
+        <div class="info-row">
+            <span class="label">UID:</span>
+            <span class="value">4847013384</span>
+        </div>
+    </div>
+
+    <div class="card" onclick="openGallery('fatego')">
+        <div class="game-title">Fate/Grand Order</div>
+        <div class="info-row">
+            <span class="label">Name:</span>
+            <span class="value">Natoi</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Master Rank:</span>
+            <span class="value">163</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Favorite Servants:</span>
+            <span class="value">Musashi, Mordred, Jeanne</span>
+        </div>
+        <div class="info-row">
+            <span class="label">UID:</span>
+            <span class="value">561,012,991</span>
+        </div>
+    </div>
+
+    <div class="card" onclick="openGallery('bluearchive')">
+        <div class="game-title">Blue Archive</div>
+        <div class="info-row">
+            <span class="label">Name:</span>
+            <span class="value">Natoi</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Level:</span>
+            <span class="value">90</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Region:</span>
+            <span class="value">Asia</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Friend Code:</span>
+            <span class="value">BFSXHXVB</span>
+        </div>
+    </div>
+</div>
+
+<div id="imageModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeGallery()">&times;</span>
+        <h2 id="modalTitle">Game Name</h2>
+        <div id="modalImages" class="gallery-grid">
+            </div>
+    </div>
+</div>
+
+<div id="fullscreenModal" class="fullscreen-modal" onclick="closeFullscreen()">
+    <img id="fullscreenImage" src="" alt="Enlarged screenshot">
+</div>
+
+<script>
+    const galleryData = {
+        arknights: {
+            title: "Arknights Gallery",
+            images: [
+                "images/arknights-id.png",
+                "images/arknights-support.png",
+                "images/arknights-medal-board.png"
+            ]
+        },
+        endfield: {
+            title: "Arknights: Endfield Gallery",
+            images: [
+                "images/endfield-id.png",
+                "images/endfield-team-1.png",
+                "images/endfield-team-2.png",
+                "images/endfield-team-3.png",
+                "images/endfield-laev-1.png",
+                "images/endfield-laev-2.png",
+                "images/endfield-laev-3.png",
+                "images/endfield-laev-4.png"
+            ]
+        },
+        fatego: {
+            title: "Fate/Grand Order Gallery",
+            images: [
+                "images/fgo-support.png",
+                "images/fgo-team.png",
+                "images/fgo-musashi.png",
+                "images/fgo-mordred.png",
+                "images/fgo-smusashi.png"
+            ]
+        },
+        bluearchive: {
+            title: "Blue Archive Gallery",
+            images: [
+                "images/barchive-id.png",
+                "images/barchive-cafe1.png",
+                "images/barchive-cafe2.png"
+            ]
+        }
+    };
+
+    const modal = document.getElementById("imageModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalImagesContainer = document.getElementById("modalImages");
+
+    // variables for fullscreen
+    const fullscreenModal = document.getElementById("fullscreenModal");
+    const fullscreenImage = document.getElementById("fullscreenImage");
+
+    function openGallery(gameId) {
+        modalImagesContainer.innerHTML = "";
+        const gameData = galleryData[gameId];
+        modalTitle.innerText = gameData.title;
+
+        gameData.images.forEach(imageUrl => {
+            const imgElement = document.createElement("img");
+            imgElement.src = imageUrl;
+            imgElement.alt = gameData.title + " screenshot";
+
+            // click for fullscreen image
+            imgElement.onclick = function() {
+                openFullscreen(imageUrl);
+            };
+
+            modalImagesContainer.appendChild(imgElement);
+        });
+
+        modal.style.display = "flex";
+    }
+
+    function closeGallery() {
+        modal.style.display = "none";
+    }
+
+    // Function to open fullscreen
+    function openFullscreen(imageSrc) {
+        fullscreenImage.src = imageSrc;
+        fullscreenModal.style.display = "flex";
+    }
+
+    // Function to close fullscreen
+    function closeFullscreen() {
+        fullscreenModal.style.display = "none";
+    }
+
+    // Close the gallery
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            closeGallery();
+        }
+    }
+</script>
+
+</body>
+</html>
